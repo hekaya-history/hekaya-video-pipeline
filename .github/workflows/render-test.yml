@@ -1,0 +1,31 @@
+name: render-test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: runner specs
+        run: |
+          nproc
+          free -g | head -2
+          ffmpeg -version | head -2
+      - name: encode a 30s vertical clip
+        run: |
+          start=$(date +%s)
+          ffmpeg -y -f lavfi -i testsrc2=size=1080x1920:rate=30:duration=30 \
+            -c:v libx264 -preset veryfast -pix_fmt yuv420p /tmp/out.mp4
+          end=$(date +%s)
+          echo "encode_seconds=$((end-start))"
+          ls -lh /tmp/out.mp4
+      - name: burn in Arabic-ish text overlay
+        run: |
+          start=$(date +%s)
+          ffmpeg -y -f lavfi -i testsrc2=size=1080x1920:rate=30:duration=10 \
+            -vf "drawtext=text='Hekaya test 123':fontsize=72:fontcolor=white:x=(w-text_w)/2:y=h/2" \
+            -c:v libx264 -preset veryfast -pix_fmt yuv420p /tmp/out2.mp4
+          end=$(date +%s)
+          echo "drawtext_seconds=$((end-start))"
+          ls -lh /tmp/out2.mp4
