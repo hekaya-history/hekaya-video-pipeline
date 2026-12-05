@@ -11,21 +11,25 @@ jobs:
         run: |
           nproc
           free -g | head -2
-          ffmpeg -version | head -2
+      - name: install ffmpeg
+        run: |
+          start=$(date +%s)
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          end=$(date +%s)
+          echo "install_seconds=$((end-start))"
+          ffmpeg -version | head -1
       - name: encode a 30s vertical clip
         run: |
           start=$(date +%s)
-          ffmpeg -y -f lavfi -i testsrc2=size=1080x1920:rate=30:duration=30 \
-            -c:v libx264 -preset veryfast -pix_fmt yuv420p /tmp/out.mp4
+          ffmpeg -y -f lavfi -i testsrc2=size=1080x1920:rate=30:duration=30 -c:v libx264 -preset veryfast -pix_fmt yuv420p /tmp/out.mp4
           end=$(date +%s)
           echo "encode_seconds=$((end-start))"
           ls -lh /tmp/out.mp4
-      - name: burn in Arabic-ish text overlay
+      - name: drawtext overlay
         run: |
           start=$(date +%s)
-          ffmpeg -y -f lavfi -i testsrc2=size=1080x1920:rate=30:duration=10 \
-            -vf "drawtext=text='Hekaya test 123':fontsize=72:fontcolor=white:x=(w-text_w)/2:y=h/2" \
-            -c:v libx264 -preset veryfast -pix_fmt yuv420p /tmp/out2.mp4
+          ffmpeg -y -f lavfi -i testsrc2=size=1080x1920:rate=30:duration=10 -vf "drawtext=text='Hekaya test 123':fontsize=72:fontcolor=white:x=(w-text_w)/2:y=h/2" -c:v libx264 -preset veryfast -pix_fmt yuv420p /tmp/out2.mp4
           end=$(date +%s)
           echo "drawtext_seconds=$((end-start))"
           ls -lh /tmp/out2.mp4
